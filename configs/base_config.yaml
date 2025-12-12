@@ -1,0 +1,336 @@
+# Base Configuration for Federated Learning Research
+# This configuration file contains all hyperparameters and settings
+
+# System Configuration
+system:
+  device: "cuda"  # cuda, cpu, mps
+  num_workers: 4
+  seed: 42
+  precision: "fp32"  # fp32, fp16, bf16
+  deterministic: true
+  benchmark: false
+
+# Federated Learning Configuration
+federated:
+  # Basic FL Settings
+  num_clients: 10
+  clients_per_round: 5  # Number of clients selected per round
+  num_rounds: 5
+  local_epochs: 5
+  
+  # Client Selection Strategy
+  client_selection:
+    strategy: "random"  # random, importance_sampling, clustered
+    replacement: false
+    
+  # Aggregation Algorithm
+  aggregation:
+    algorithm: "fedavg"  # fedavg, fedprox, fedadam, scaffold, feddyn
+    
+    # FedProx specific
+    mu: 0.01  # Proximal term coefficient
+    
+    # FedAdam specific
+    beta1: 0.9
+    beta2: 0.99
+    tau: 1e-3  # Adaptive learning rate
+    
+    # Scaffold specific
+    learning_rate_server: 1.0
+    
+    # Weighted averaging
+    weighted: true  # Weight by number of samples
+    
+  # Communication
+  communication:
+    protocol: "grpc"  # grpc, websocket, http
+    compression: true
+    encryption: true
+    timeout: 300  # seconds
+    max_retries: 3
+
+# Model Configuration
+model:
+  architecture: "resnet18"  # resnet18, resnet50, efficientnet_b0, vit_small
+  num_classes: 10
+  pretrained: true
+  freeze_backbone: false
+  dropout: 0.3
+  
+  # Custom model parameters
+  input_channels: 3
+  input_size: 224
+
+# Dataset Configuration
+dataset:
+  name: "medmnist"  # medmnist, isic2019, chexpert
+  subset: "pathmnist"  # pathmnist, chestmnist, dermamnist
+  data_dir: "./data/raw"
+  
+  # Data Partitioning
+  partitioning:
+    method: "dirichlet"  # iid, dirichlet, pathological, shard
+    alpha: 0.5  # Dirichlet concentration parameter (lower = more non-IID)
+    min_samples_per_client: 50
+    
+  # Data Augmentation
+  augmentation:
+    enabled: true
+    random_flip: true
+    random_rotation: 15
+    color_jitter: 0.2
+    random_crop: true
+    normalize: true
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+
+# Training Configuration
+training:
+  # Optimizer
+  optimizer:
+    name: "sgd"  # sgd, adam, adamw
+    learning_rate: 0.01
+    momentum: 0.9
+    weight_decay: 1e-4
+    nesterov: true
+    
+  # Learning Rate Scheduler
+  lr_scheduler:
+    enabled: true
+    name: "cosine"  # step, cosine, exponential, plateau
+    warmup_epochs: 5
+    min_lr: 1e-6
+    
+  # Loss Function
+  loss:
+    name: "cross_entropy"  # cross_entropy, focal_loss, label_smoothing
+    label_smoothing: 0.1
+    focal_gamma: 2.0  # For focal loss
+    
+  # Batch Settings
+  batch_size: 32
+  gradient_accumulation_steps: 1
+  max_grad_norm: 1.0  # Gradient clipping
+  
+  # Mixed Precision Training
+  mixed_precision:
+    enabled: false
+    scaler_init_scale: 2**16
+
+# Privacy Configuration
+privacy:
+  enabled: true
+  mechanism: "differential_privacy"  # differential_privacy, secure_aggregation
+  
+  # Differential Privacy
+  differential_privacy:
+    epsilon: 1.0  # Privacy budget
+    delta: 1e-5
+    noise_mechanism: "gaussian"  # gaussian, laplace
+    clipping_norm: 1.0
+    adaptive_clipping: true
+    target_delta: 1e-5
+    
+  # Secure Aggregation
+  secure_aggregation:
+    threshold: 0.8  # Minimum fraction of clients needed
+    key_agreement_protocol: "diffie_hellman"
+    
+  # Privacy Accounting
+  privacy_accounting:
+    enabled: true
+    accounting_mode: "rdp"  # rdp, gdp
+    log_interval: 10
+
+# Security Configuration
+security:
+  # Byzantine Defense
+  byzantine_defense:
+    enabled: true
+    method: "krum"  # krum, median, trimmed_mean, bulyan
+    num_byzantine: 2  # Expected number of malicious clients
+    
+  # Authentication
+  authentication:
+    enabled: true
+    method: "jwt"  # jwt, mtls, api_key
+    token_expiry: 3600  # seconds
+    
+  # Encryption
+  encryption:
+    tls_enabled: true
+    certificate_path: "./certs"
+    cipher_suite: "AES-256-GCM"
+    
+  # Model Verification
+  verification:
+    check_gradient_norms: true
+    max_gradient_norm: 10.0
+    check_model_poisoning: true
+
+# Compression Configuration
+compression:
+  enabled: true
+  
+  # Gradient Compression
+  gradient_compression:
+    method: "topk"  # topk, randomk, threshold
+    compression_ratio: 0.1  # Keep 10% of gradients
+    
+  # Quantization
+  quantization:
+    enabled: true
+    num_bits: 8  # 8, 4, 2
+    method: "symmetric"  # symmetric, asymmetric
+    
+  # Sparsification
+  sparsification:
+    enabled: false
+    sparsity_level: 0.9  # 90% sparsity
+
+# Personalization Configuration
+personalization:
+  enabled: true
+  method: "local_finetuning"  # local_finetuning, meta_learning, clustered
+  
+  # Local Fine-tuning
+  local_finetuning:
+    num_epochs: 3
+    learning_rate: 0.001
+    
+  # Meta-Learning (MAML)
+  meta_learning:
+    inner_lr: 0.01
+    inner_steps: 5
+    outer_lr: 0.001
+    
+  # Clustered FL
+  clustered:
+    num_clusters: 3
+    clustering_rounds: 10
+    similarity_metric: "cosine"  # cosine, euclidean
+
+# Evaluation Configuration
+evaluation:
+  # Metrics
+  metrics:
+    - "accuracy"
+    - "precision"
+    - "recall"
+    - "f1_score"
+    - "auc_roc"
+    - "confusion_matrix"
+  
+  # Evaluation Frequency
+  eval_every_n_rounds: 1
+  eval_on_train: false
+  eval_on_test: true
+  
+  # Test Settings
+  test_batch_size: 64
+  
+  # Early Stopping
+  early_stopping:
+    enabled: true
+    patience: 10
+    min_delta: 0.001
+    monitor: "val_accuracy"
+
+# Logging Configuration
+logging:
+  # General Logging
+  log_level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  log_to_file: true
+  log_dir: "./logs"
+  
+  # TensorBoard
+  tensorboard:
+    enabled: true
+    log_dir: "./logs/tensorboard"
+    log_interval: 10
+    
+  # Weights & Biases
+  wandb:
+    enabled: false
+    project: "federated-learning-research"
+    entity: null
+    tags: ["baseline", "fedavg"]
+    notes: "Baseline FedAvg experiment"
+    
+  # Checkpointing
+  checkpointing:
+    enabled: true
+    save_dir: "./checkpoints"
+    save_every_n_rounds: 10
+    save_best_only: true
+    monitor: "val_accuracy"
+    mode: "max"
+
+# Experiment Configuration
+experiment:
+  name: "baseline_fedavg"
+  description: "Baseline FedAvg experiment with 10 clients"
+  tags: ["baseline", "non-iid"]
+  
+  # Reproducibility
+  reproducibility:
+    seed: 42
+    deterministic: true
+    
+  # Resource Management
+  resources:
+    max_memory_per_client: "4GB"
+    max_cpu_per_client: 2
+    gpu_memory_fraction: 0.3
+
+# Heterogeneity Configuration
+heterogeneity:
+  # Data Heterogeneity
+  data:
+    distribution: "non_iid"  # iid, non_iid
+    non_iid_type: "dirichlet"  # dirichlet, pathological
+    
+  # System Heterogeneity
+  system:
+    varying_resources: true
+    client_speeds: [1.0, 0.8, 0.6, 0.9, 1.2]  # Relative speeds
+    varying_batch_sizes: false
+    
+  # Statistical Heterogeneity
+  statistical:
+    label_distribution: "skewed"
+    feature_distribution: "skewed"
+
+# Advanced Features
+advanced:
+  # Asynchronous Updates
+  asynchronous:
+    enabled: false
+    staleness_weight: 0.9  # Weight decay for stale updates
+    
+  # Model Distillation
+  distillation:
+    enabled: false
+    temperature: 3.0
+    alpha: 0.5  # Balance between hard and soft targets
+    
+  # Multi-task Learning
+  multitask:
+    enabled: false
+    num_tasks: 2
+    task_weights: [0.5, 0.5]
+    
+  # Transfer Learning
+  transfer_learning:
+    enabled: true
+    pretrained_path: null
+    freeze_layers: []
+
+# Debugging Configuration
+debug:
+  enabled: false
+  verbose: true
+  profile_memory: false
+  profile_compute: false
+  check_gradients: false
+  log_parameter_stats: false

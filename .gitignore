@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+venv/
+env/
+.env
+.venv/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Jupyter
+.ipynb_checkpoints
+
+# Project Specific Data & Models
+# Exclude all data directories
+# data/
+data/raw/
+data/processed/
+
+# Exclude model checkpoints and weights
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.h5
+
+# Exclude logs and results
+logs/
+*.log
+results/
+outputs/
+runs/  # Tensorboard
+wandb/ # Weights & Biases
+
+# OS
+.DS_Store
+Thumbs.db
