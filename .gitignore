@@ -41,6 +41,7 @@ env/
 # data/
 data/raw/
 data/processed/
+scripts/data/  # Also exclude data in scripts folder (pathmnist.npz, etc.)
 
 # Exclude model checkpoints and weights
 checkpoints/
